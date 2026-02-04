@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нейро-Конструктор: Связи</title>
+    <style>
+        :root {
+            --bg: #050a14;
+            --panel: #0d1b2a;
+            --accent-1: #00f2ff; /* Бирюза */
+            --accent-2: #ff007b; /* Розовый неон */
+            --text: #e0e1dd;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            margin: 0;
+        }
+
+        h1 { color: var(--accent-1); text-transform: uppercase; letter-spacing: 3px; text-shadow: 0 0 10px var(--accent-1); }
+
+        .game-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .column {
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--accent-1);
+            width: 300px;
+            min-height: 400px;
+        }
+
+        .item {
+            background: #1b263b;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 5px;
+            cursor: grab;
+            border-left: 4px solid var(--accent-2);
+            transition: 0.3s;
+        }
+
+        .item:active { cursor: grabbing; scale: 0.95; }
+
+        .drop-zone {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed var(--accent-1);
+            border-radius: 8px;
+            margin: 15px 0;
+            padding: 20px;
+            min-height: 80px;
+            text-align: center;
+        }
+
+        .drop-zone h3 { margin-top: 0; font-size: 0.9rem; color: var(--accent-1); }
+
+        .success { border-color: #00ff00 !important; background: rgba(0, 255, 0, 0.1) !important; }
+
+        #feedback { margin-top: 20px; font-weight: bold; height: 24px; color: var(--accent-2); }
+    </style>
+</head>
+<body>
+
+    <h1>Neuro-Connector</h1>
+    <p>Перетащи гаджет к области мозга, на которую он влияет сильнее всего.</p>
+
+    <div class="game-container">
+        <div class="column" id="items-column">
+            <h3>Гаджеты/Привычки</h3>
+            <div class="item" draggable="true" id="gps" data-target="hippocampus">GPS-Навигатор</div>
+            <div class="item" draggable="true" id="social" data-target="dopamine">Бесконечные Лайки</div>
+            <div class="item" draggable="true" id="multitask" data-target="prefrontal">100 открытых вкладок</div>
+            <div class="item" draggable="true" id="blue-light" data-target="pineal">Экран перед сном</div>
+        </div>
+
+        <div class="column">
+            <h3>Области мозга</h3>
+            
+            <div class="drop-zone" data-zone="hippocampus">
+                <h3>Гиппокамп</h3>
+                <small>(Навигация и память)</small>
+            </div>
+
+            <div class="drop-zone" data-zone="dopamine">
+                <h3>Система вознаграждения</h3>
+                <small>(Зависимость и удовольствие)</small>
+            </div>
+
+            <div class="drop-zone" data-zone="prefrontal">
+                <h3>Префронтальная кора</h3>
+                <small>(Концентрация и воля)</small>
+            </div>
+
+            <div class="drop-zone" data-zone="pineal">
+                <h3>Эпифиз (Шишковидная железа)</h3>
+                <small>(Биологические ритмы)</small>
+            </div>
+        </div>
+    </div>
+
+    <div id="feedback"></div>
+
+    <script>
+        const items = document.querySelectorAll('.item');
+        const zones = document.querySelectorAll('.drop-zone');
+        const feedback = document.getElementById('feedback');
+
+        items.forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text', e.target.id);
+            });
+        });
+
+        zones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => e.preventDefault());
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const itemId = e.dataTransfer.getData('text');
+                const item = document.getElementById(itemId);
+                const targetZone = item.getAttribute('data-target');
+                const currentZone = zone.getAttribute('data-zone');
+
+                if (targetZone === currentZone) {
+                    zone.appendChild(item);
+                    item.style.borderColor = "#00ff00";
+                    item.draggable = false;
+                    feedback.innerText = "ВЕРНО! Нейронная связь установлена.";
+                    zone.classList.add('success');
+                } else {
+                    feedback.innerText = "ОШИБКА! Попробуй другое соответствие.";
+                    setTimeout(() => { feedback.innerText = ""; }, 2000);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
